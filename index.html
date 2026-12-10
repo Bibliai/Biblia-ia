@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1424">
+  <meta name="description" content="Biblia IA: estudia, prepara y comparte la Palabra de Dios.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>BIBLIA IA — La Palabra al alcance de todos</title>
+  <style>
+    :root{--bg:#08111f;--panel:#101d30;--panel2:#14243a;--gold:#d8ad59;--gold2:#f1d18b;--text:#f5f2eb;--muted:#aab5c4;--line:#263750;--blue:#7eb8ff}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 80% 0%,#1b2c43 0,transparent 32%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    button,input,select,textarea{font:inherit} .app{max-width:1120px;margin:auto;padding:18px 16px 90px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 22px;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;border:1px solid var(--gold);border-radius:14px;display:grid;place-items:center;color:var(--gold2);font-weight:900;font-size:20px;background:linear-gradient(145deg,#1c2b40,#0a1321);box-shadow:0 0 22px #d8ad5920}
+    .brand strong{display:block;letter-spacing:.12em;font-size:15px}.brand small{color:var(--muted);font-size:11px;letter-spacing:.08em}
+    .pill{border:1px solid #80683c;color:var(--gold2);border-radius:999px;padding:6px 10px;font-size:12px;white-space:nowrap}
+    .hero{padding:30px 0 24px;display:grid;grid-template-columns:1.3fr .7fr;gap:20px;align-items:center}
+    .eyebrow{color:var(--gold2);font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+    h1{font-size:clamp(32px,6vw,54px);line-height:1.05;margin:10px 0 14px;letter-spacing:-.04em}
+    h1 span{color:var(--gold2)} .hero p{color:var(--muted);max-width:620px;margin:0}
+    .hero-card{border:1px solid #715a34;background:linear-gradient(145deg,#1a2b40,#101827);border-radius:22px;padding:22px;min-height:150px}
+    .hero-card .cross{font-size:32px;color:var(--gold2)} .hero-card strong{display:block;font-size:18px;margin:8px 0 4px}.hero-card small{color:var(--muted)}
+    .nav{display:flex;gap:8px;overflow:auto;padding:10px 0 20px;scrollbar-width:none}.nav button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:9px 14px;white-space:nowrap;cursor:pointer}
+    .nav button.active{background:var(--gold);color:#111827;border-color:var(--gold);font-weight:750}
+    .section{display:none}.section.active{display:block}
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:8px 0 16px}.section h2{font-size:24px;margin:0}.section-head p{color:var(--muted);margin:4px 0 0}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.tile,.panel{background:linear-gradient(145deg,var(--panel),#0d1828);border:1px solid var(--line);border-radius:18px;padding:18px}
+    .tile .ico{font-size:24px}.tile h3{margin:10px 0 4px;font-size:17px}.tile p{margin:0;color:var(--muted);font-size:14px}
+    .tile button,.primary{margin-top:14px;background:var(--gold);border:0;color:#101827;font-weight:800;border-radius:11px;padding:10px 14px;cursor:pointer}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-weight:650;font-size:14px}.field input,.field select,.field textarea{width:100%;background:#091423;color:var(--text);border:1px solid #34465f;border-radius:10px;padding:11px 12px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}
+    .hint{color:var(--muted);font-size:12px}.result{white-space:pre-wrap;color:#e9edf4;background:#091423;border:1px solid #34465f;border-radius:14px;padding:16px;min-height:130px}
+    .notice{border-left:3px solid var(--gold);padding:10px 13px;background:#d8ad5910;color:#e8d8b6;border-radius:0 10px 10px 0;font-size:13px;margin:14px 0}
+    footer{margin-top:28px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:12px;text-align:center}
+    .mobilebar{display:none}
+    @media(max-width:760px){.hero{grid-template-columns:1fr}.hero-card{min-height:0}.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}}
+    @media(max-width:480px){.grid{grid-template-columns:1fr}.pill{font-size:10px}.app{padding-left:13px;padding-right:13px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="mark">B<span style="color:#fff">IA</span></div><div><strong>BIBLIA IA</strong><small>LA PALABRA DE DIOS AL ALCANCE DE TODOS</small></div></div>
+    <span class="pill">PROTOTIPO MVP · V1</span>
+  </header>
+  <section class="hero">
+    <div><div class="eyebrow">Estudia · Enseña · Transforma</div><h1>La Biblia, con ayuda de la <span>inteligencia artificial.</span></h1><p>Prepara enseñanzas, organiza tus estudios y desarrolla mensajes centrados en las Escrituras. Una herramienta para pastores, iglesias y creyentes.</p></div>
+    <div class="hero-card"><div class="cross">✝</div><strong>Tu próximo mensaje comienza aquí</strong><small>Un espacio para estudiar la Palabra y preparar contenido bíblico con responsabilidad.</small></div>
+  </section>
+  <nav class="nav" aria-label="Navegación principal">
+    <button class="active" data-tab="inicio">Inicio</button><button data-tab="sermones">Generador de sermones</button><button data-tab="estudio">Estudio bíblico</button><button data-tab="devocional">Devocionales</button><button data-tab="cuenta">Cuenta</button>
+  </nav>
+
+  <main>
+    <section class="section active" id="inicio">
+      <div class="section-head"><div><h2>Bienvenido a BIBLIA IA</h2><p>Herramientas esenciales para tu preparación bíblica.</p></div></div>
+      <div class="grid">
+        <article class="tile"><div class="ico">🎙️</div><h3>Generador de sermones</h3><p>Organiza un mensaje por tema, duración, audiencia y estilo de predicación.</p><button data-go="sermones">Abrir módulo</button></article>
+        <article class="tile"><div class="ico">📖</div><h3>Estudio bíblico</h3><p>Prepara preguntas de observación, interpretación y aplicación.</p><button data-go="estudio">Explorar</button></article>
+        <article class="tile"><div class="ico">🙏</div><h3>Devocionales</h3><p>Un punto de partida para reflexiones y tiempos de oración.</p><button data-go="devocional">Explorar</button></article>
+      </div>
+      <div class="notice">Esta versión es un prototipo navegable. Todavía no está conectada a un servicio de IA, cuentas de usuario ni pagos.</div>
+    </section>
+
+    <section class="section" id="sermones">
+      <div class="section-head"><div><h2>Generador de sermones</h2><p>Define el mensaje que deseas preparar.</p></div></div>
+      <div class="two">
+        <div class="panel">
+          <form id="sermonForm">
+            <div class="field"><label for="theme">Tema del sermón</label><input id="theme" required placeholder="Ej. Dios restaura lo que fue destruido"></div>
+            <div class="field"><label for="style">Estilo de predicación</label><select id="style"><option>Pentecostal</option><option>Expositivo</option><option>Evangelístico</option><option>Enseñanza bíblica</option><option>Pastoral</option></select></div>
+            <div class="field"><label for="duration">Duración</label><select id="duration"><option>15 minutos</option><option selected>30 minutos</option><option>45 minutos</option><option>60 minutos</option></select></div>
+            <div class="field"><label for="audience">Audiencia</label><select id="audience"><option>Iglesia</option><option>Jóvenes</option><option>Caballeros</option><option>Damas</option><option>Nuevos creyentes</option><option>Líderes y pastores</option></select></div>
+            <div class="field"><label for="focus">Enfoque adicional (opcional)</label><textarea id="focus" rows="3" placeholder="Ej. Incluir aplicaciones prácticas para familias."></textarea></div>
+            <button class="primary" type="submit">Preparar bosquejo de demostración</button>
+            <p class="hint">La generación actual es una demostración local con estructura de ejemplo, no una respuesta de IA.</p>
+          </form>
+        </div>
+        <div class="panel"><h3 style="margin-top:0">Resultado</h3><div id="result" class="result">Tu bosquejo aparecerá aquí después de completar el formulario.</div><button id="copy" class="primary" type="button" style="display:none">Copiar bosquejo</button></div>
+      </div>
+      <div class="notice">Importante: antes de predicar, verifica cada referencia y contexto bíblico en una traducción autorizada. La IA será una herramienta de apoyo, no una autoridad espiritual.</div>
+    </section>
+
+    <section class="section" id="estudio">
+      <div class="section-head"><div><h2>Estudio bíblico</h2><p>Una plantilla para profundizar en un pasaje.</p></div></div>
+      <div class="panel">
+        <div class="field"><label for="passage">Pasaje o referencia bíblica</label><input id="passage" placeholder="Ej. Salmo 23"></div>
+        <div class="notice">En la siguiente fase conectaremos este módulo a una fuente bíblica con licencia adecuada y a la IA.</div>
+        <h3>Guía de estudio</h3>
+        <ol><li><b>Observación:</b> ¿Qué dice el texto?</li><li><b>Contexto:</b> ¿Quién lo escribió, a quién y en qué situación?</li><li><b>Interpretación:</b> ¿Qué comunica el pasaje en su contexto?</li><li><b>Aplicación:</b> ¿Cómo se vive hoy este principio?</li></ol>
+      </div>
+    </section>
+
+    <section class="section" id="devocional">
+      <div class="section-head"><div><h2>Devocionales</h2><p>Una estructura breve para la reflexión diaria.</p></div></div>
+      <div class="panel"><h3>Plantilla de devocional</h3><p><b>Lectura:</b> elige un pasaje bíblico y léelo en contexto.</p><p><b>Reflexión:</b> identifica una verdad central del texto.</p><p><b>Aplicación:</b> escribe una acción concreta para hoy.</p><p><b>Oración:</b> responde a Dios con sinceridad.</div>
+    </section>
+
+    <section class="section" id="cuenta">
+      <div class="section-head"><div><h2>Cuenta y planes</h2><p>Preparación del modelo comercial.</p></div></div>
+      <div class="grid">
+        <article class="tile"><h3>Plan gratuito</h3><p>Acceso inicial con límites de uso para conocer la plataforma.</p></article>
+        <article class="tile"><h3>Plan Premium</h3><p>Más generaciones, guardado de sermones y herramientas avanzadas.</p></article>
+        <article class="tile"><h3>Plan Iglesia</h3><p>Opción futura para equipos ministeriales y congregaciones.</p></article>
+      </div>
+      <div class="notice">Los precios, límites y pagos se definirán después de medir los costos reales de IA, almacenamiento y soporte.</div>
+    </section>
+  </main>
+  <footer>BIBLIA IA · Prototipo de validación · No sustituye el estudio bíblico ni el consejo pastoral.</footer>
+</div>
+<script>
+  const tabs=[...document.querySelectorAll('[data-tab]')];
+  function showTab(id){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));tabs.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'});}
+  tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go)));
+  let lastOutput='';
+  document.getElementById('sermonForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const theme=document.getElementById('theme').value.trim(), style=document.getElementById('style').value, duration=document.getElementById('duration').value, audience=document.getElementById('audience').value, focus=document.getElementById('focus').value.trim();
+    if(!theme)return;
+    lastOutput=`BIBLIA IA — BOSQUEJO DE DEMOSTRACIÓN\n\nTema: ${theme}\nEstilo: ${style}\nDuración: ${duration}\nAudiencia: ${audience}\n\nPROPÓSITO\nPresentar el tema a la luz de las Escrituras y conducir a una respuesta práctica de fe.\n\nINTRODUCCIÓN\nPresenta una situación cotidiana relacionada con “${theme}”. Explica por qué este tema importa a la audiencia y plantea la pregunta central del mensaje.\n\nLECTURA BÍBLICA PRINCIPAL\nSelecciona un pasaje que trate directamente el tema. Lee el contexto completo y verifica la referencia en una Biblia autorizada antes de usarla.\n\nDESARROLLO\n1. CONTEXTO: explica quién habla, a quién se dirige y qué sucede en el pasaje.\n2. VERDAD CENTRAL: expresa en una frase lo que el texto enseña sobre “${theme}”.\n3. EVIDENCIA BÍBLICA: apoya cada punto con pasajes verificados, explicados en su contexto.\n4. APLICACIÓN: muestra cómo responder en la vida personal, familiar y congregacional.\n\nPREGUNTAS PARA LA AUDIENCIA\n• ¿Qué nos enseña este pasaje acerca de Dios?\n• ¿Qué actitud o acción debemos revisar?\n• ¿Qué paso concreto podemos dar esta semana?\n\nCONCLUSIÓN\nResume la verdad central, invita a responder con fe y ofrece una oración coherente con el mensaje.\n\nENFOQUE ADICIONAL\n${focus || 'No se añadió un enfoque adicional.'}\n\nNOTA: Esta es una plantilla demostrativa, no un sermón generado por IA. Completa la exégesis y verifica las citas bíblicas antes de predicar.`;
+    document.getElementById('result').textContent=lastOutput;
+    document.getElementById('copy').style.display='inline-block';
+  });
+  document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastOutput);document.getElementById('copy').textContent='Copiado';}catch(e){document.getElementById('copy').textContent='No se pudo copiar';}});
+  if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
