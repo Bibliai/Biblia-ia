@@ -1,0 +1,10 @@
+{
+  "name": "BIBLIA IA",
+  "short_name": "Biblia IA",
+  "description": "La Palabra de Dios al alcance de todos",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#08111f",
+  "theme_color": "#0b1424",
+  "icons": []
+}
