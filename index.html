@@ -125,5 +125,19 @@
   document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastOutput);document.getElementById('copy').textContent='Copiado';}catch(e){document.getElementById('copy').textContent='No se pudo copiar';}});
   if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://tlgdrbuaopxoclvggntb.supabase.co";
+
+const SUPABASE_ANON_KEY = "PEGA_AQUI_TU_PUBLISHABLE_KEY";
+
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+console.log("Biblia IA conectada con Supabase");
+</script>
 </body>
 </html>
