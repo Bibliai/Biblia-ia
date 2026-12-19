@@ -81,50 +81,15 @@
       <div class="notice">Importante: antes de predicar, verifica cada referencia y contexto bíblico en una traducción autorizada. La IA será una herramienta de apoyo, no una autoridad espiritual.</div>
     </section>
 
-    
-<section class="section" id="estudio">
-  <div class="section-head">
-    <div>
-      <h2>Estudio bíblico</h2>
-      <p>Profundiza en la Palabra de Dios.</p>
-    </div>
-  </div>
-
-  <div class="panel">
-    <form id="studyForm">
-      <div class="field">
-        <label for="passage">Pasaje o referencia bíblica</label>
-        <input id="passage" placeholder="Ej. Salmo 23" required>
+    <section class="section" id="estudio">
+      <div class="section-head"><div><h2>Estudio bíblico</h2><p>Una plantilla para profundizar en un pasaje.</p></div></div>
+      <div class="panel">
+        <div class="field"><label for="passage">Pasaje o referencia bíblica</label><input id="passage" placeholder="Ej. Salmo 23"></div>
+        <div class="notice">En la siguiente fase conectaremos este módulo a una fuente bíblica con licencia adecuada y a la IA.</div>
+        <h3>Guía de estudio</h3>
+        <ol><li><b>Observación:</b> ¿Qué dice el texto?</li><li><b>Contexto:</b> ¿Quién lo escribió, a quién y en qué situación?</li><li><b>Interpretación:</b> ¿Qué comunica el pasaje en su contexto?</li><li><b>Aplicación:</b> ¿Cómo se vive hoy este principio?</li></ol>
       </div>
-
-      <div class="field">
-        <label for="studyTheme">Tema del estudio</label>
-        <input id="studyTheme" placeholder="Ej. La fe en Dios">
-      </div>
-
-      <div class="field">
-        <label for="studyAudience">Dirigido a</label>
-        <select id="studyAudience">
-          <option>Iglesia</option>
-          <option>Jóvenes</option>
-          <option>Damas</option>
-          <option>Caballeros</option>
-          <option>Nuevos creyentes</option>
-          <option>Líderes y pastores</option>
-        </select>
-      </div>
-
-      <button type="submit">Preparar estudio bíblico</button>
-    </form>
-
-    <div id="studyResult" class="panel" hidden></div>
-
-    <button id="copyStudy" type="button" hidden>
-      Copiar estudio
-    </button>
-  </div>
-</section>
-
+    </section>
 
     <section class="section" id="devocional">
       <div class="section-head"><div><h2>Devocionales</h2><p>Una estructura breve para la reflexión diaria.</p></div></div>
@@ -159,19 +124,6 @@
   });
   document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastOutput);document.getElementById('copy').textContent='Copiado';}catch(e){document.getElementById('copy').textContent='No se pudo copiar';}});
   if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "https://tlgdrbuaopxoclvggntb.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_f3__bbR1G0lt0E-7ZS3MAg_QLhSvhcp";
-
-const supabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
-
-console.log("Biblia IA conectada con Supabase");
 </script>
 </body>
 </html>
