@@ -59,7 +59,7 @@
         <article class="tile"><div class="ico">📖</div><h3>Estudio bíblico</h3><p>Prepara preguntas de observación, interpretación y aplicación.</p><button data-go="estudio">Explorar</button></article>
         <article class="tile"><div class="ico">🙏</div><h3>Devocionales</h3><p>Un punto de partida para reflexiones y tiempos de oración.</p><button data-go="devocional">Explorar</button></article>
       </div>
-      <div class="notice">Esta versión es un prototipo navegable. Todavía no está conectada a un servicio de IA, cuentas de usuario ni pagos.</div>
+      <div class="notice">Versión de prueba privada: inicia sesión para utilizar el generador de IA. Los pagos aún no están habilitados.</div>
     </section>
 
     <section class="section" id="sermones">
@@ -68,12 +68,12 @@
         <div class="panel">
           <form id="sermonForm">
             <div class="field"><label for="theme">Tema del sermón</label><input id="theme" required placeholder="Ej. Dios restaura lo que fue destruido"></div>
-            <div class="field"><label for="style">Estilo de predicación</label><select id="style"><option>Pentecostal</option><option>Expositivo</option><option>Evangelístico</option><option>Enseñanza bíblica</option><option>Pastoral</option></select></div>
+            <div class="field"><label for="style">Estilo de predicación</label><select id="style"><option>Pentecostal</option><option>Expositivo</option><option>Evangelístico</option><option>Enseñanza</option><option>Devocional</option></select></div>
             <div class="field"><label for="duration">Duración</label><select id="duration"><option>15 minutos</option><option selected>30 minutos</option><option>45 minutos</option><option>60 minutos</option></select></div>
             <div class="field"><label for="audience">Audiencia</label><select id="audience"><option>Iglesia</option><option>Jóvenes</option><option>Caballeros</option><option>Damas</option><option>Nuevos creyentes</option><option>Líderes y pastores</option></select></div>
-            <div class="field"><label for="focus">Enfoque adicional (opcional)</label><textarea id="focus" rows="3" placeholder="Ej. Incluir aplicaciones prácticas para familias."></textarea></div>
-            <button class="primary" type="submit">Preparar bosquejo de demostración</button>
-            <p class="hint">La generación actual es una demostración local con estructura de ejemplo, no una respuesta de IA.</p>
+            
+            <button class="primary" type="submit">Generar bosquejo con IA</button>
+            <p class="hint">Acceso de prueba autorizado: hasta 3 intentos diarios y 30 mensuales (UTC).</p>
           </form>
         </div>
         <div class="panel"><h3 style="margin-top:0">Resultado</h3><div id="result" class="result">Tu bosquejo aparecerá aquí después de completar el formulario.</div><button id="copy" class="primary" type="button" style="display:none">Copiar bosquejo</button></div>
@@ -98,7 +98,7 @@
 
     <section class="section" id="cuenta">
       <div class="section-head"><div><h2>Cuenta y planes</h2><p>Preparación del modelo comercial.</p></div></div>
-      <div class="grid">
+      <div class="panel"><h3>Acceso privado</h3><form id="loginForm"><div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required></div><button class="primary" type="submit">Iniciar sesión</button></form><button id="logout" class="primary" hidden>Cerrar sesión</button><p id="authStatus" role="status"></p></div><div class="grid">
         <article class="tile"><h3>Plan gratuito</h3><p>Acceso inicial con límites de uso para conocer la plataforma.</p></article>
         <article class="tile"><h3>Plan Premium</h3><p>Más generaciones, guardado de sermones y herramientas avanzadas.</p></article>
         <article class="tile"><h3>Plan Iglesia</h3><p>Opción futura para equipos ministeriales y congregaciones.</p></article>
@@ -113,17 +113,24 @@
   function showTab(id){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));tabs.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'});}
   tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go)));
-  let lastOutput='';
-  document.getElementById('sermonForm').addEventListener('submit',e=>{
-    e.preventDefault();
-    const theme=document.getElementById('theme').value.trim(), style=document.getElementById('style').value, duration=document.getElementById('duration').value, audience=document.getElementById('audience').value, focus=document.getElementById('focus').value.trim();
-    if(!theme)return;
-    lastOutput=`BIBLIA IA — BOSQUEJO DE DEMOSTRACIÓN\n\nTema: ${theme}\nEstilo: ${style}\nDuración: ${duration}\nAudiencia: ${audience}\n\nPROPÓSITO\nPresentar el tema a la luz de las Escrituras y conducir a una respuesta práctica de fe.\n\nINTRODUCCIÓN\nPresenta una situación cotidiana relacionada con “${theme}”. Explica por qué este tema importa a la audiencia y plantea la pregunta central del mensaje.\n\nLECTURA BÍBLICA PRINCIPAL\nSelecciona un pasaje que trate directamente el tema. Lee el contexto completo y verifica la referencia en una Biblia autorizada antes de usarla.\n\nDESARROLLO\n1. CONTEXTO: explica quién habla, a quién se dirige y qué sucede en el pasaje.\n2. VERDAD CENTRAL: expresa en una frase lo que el texto enseña sobre “${theme}”.\n3. EVIDENCIA BÍBLICA: apoya cada punto con pasajes verificados, explicados en su contexto.\n4. APLICACIÓN: muestra cómo responder en la vida personal, familiar y congregacional.\n\nPREGUNTAS PARA LA AUDIENCIA\n• ¿Qué nos enseña este pasaje acerca de Dios?\n• ¿Qué actitud o acción debemos revisar?\n• ¿Qué paso concreto podemos dar esta semana?\n\nCONCLUSIÓN\nResume la verdad central, invita a responder con fe y ofrece una oración coherente con el mensaje.\n\nENFOQUE ADICIONAL\n${focus || 'No se añadió un enfoque adicional.'}\n\nNOTA: Esta es una plantilla demostrativa, no un sermón generado por IA. Completa la exégesis y verifica las citas bíblicas antes de predicar.`;
-    document.getElementById('result').textContent=lastOutput;
-    document.getElementById('copy').style.display='inline-block';
+  const base='https://tlgdrbuaopxoclvggntb.supabase.co';
+  const key='sb_publishable_f3__bbR1G0lt0E-7ZS3MAg_QLhSvhcp';
+  const el=id=>document.getElementById(id);
+  let session=null,lastOutput='';
+  function showSession(){el('loginForm').hidden=!!session;el('logout').hidden=!session;el('authStatus').textContent=session?'Sesión iniciada. Abre el generador de sermones.':'Inicia sesión con tu cuenta autorizada.';}
+  showSession();
+  el('loginForm').addEventListener('submit',async e=>{
+    e.preventDefault();const btn=e.currentTarget.querySelector('button');btn.disabled=true;
+    try{const res=await fetch(base+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({email:el('email').value.trim(),password:el('password').value})});const data=await res.json();if(!res.ok||!data.access_token)throw Error('No se pudo iniciar sesión. Revisa tu correo y contraseña.');session=data;el('password').value='';showSession();}catch(err){el('authStatus').textContent=err.message;}finally{btn.disabled=false;}
+  });
+  el('logout').addEventListener('click',async()=>{const old=session;session=null;lastOutput='';el('result').textContent='Sesión cerrada.';el('copy').style.display='none';showSession();if(old)try{await fetch(base+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+old.access_token}});}catch{}});
+  el('sermonForm').addEventListener('submit',async e=>{
+    e.preventDefault();if(!session){showTab('cuenta');return;}
+    const active=session,btn=e.currentTarget.querySelector('button');btn.disabled=true;lastOutput='';el('copy').style.display='none';el('result').textContent='Preparando tu bosquejo…';
+    try{const res=await fetch(base+'/functions/v1/generar-sermon--',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+active.access_token,'Content-Type':'application/json'},body:JSON.stringify({tema:el('theme').value.trim(),estilo:el('style').value,duracion:parseInt(el('duration').value,10),audiencia:el('audience').value})});const data=await res.json();if(session!==active)return;if(res.status===401){session=null;showSession();}if(!res.ok||typeof data.sermon!=='string')throw Error(data.error||'No se pudo generar el bosquejo.');lastOutput=data.sermon;el('result').textContent=lastOutput+(data.remaining?'\n\nIntentos restantes hoy: '+data.remaining.day+' | Este mes: '+data.remaining.month:'');el('copy').textContent='Copiar bosquejo';el('copy').style.display='inline-block';}catch(err){if(session===active||!session)el('result').textContent=err.message;}finally{btn.disabled=false;}
   });
   document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastOutput);document.getElementById('copy').textContent='Copiado';}catch(e){document.getElementById('copy').textContent='No se pudo copiar';}});
-  if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  if('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.filter(r=>r.scope===new URL('./',location.href).href).map(r=>r.unregister()))).catch(()=>{});
 </script>
 </body>
 </html>
