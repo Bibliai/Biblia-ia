@@ -35,6 +35,7 @@
     .mobilebar{display:none}
     @media(max-width:760px){.hero{grid-template-columns:1fr}.hero-card{min-height:0}.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}}
     @media(max-width:480px){.grid{grid-template-columns:1fr}.pill{font-size:10px}.app{padding-left:13px;padding-right:13px}}
+    .result h3,.result h4{color:var(--gold2);line-height:1.4;margin:1.15em 0 .45em}.result p{margin:.65em 0;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.result strong{color:var(--gold2)}.result hr{border:0;border-top:1px solid var(--line);margin:1.2em 0}.result .credit-note{color:var(--muted);font-size:.85em}
   </style>
 </head>
 <body>
@@ -144,10 +145,32 @@
     try{const res=await fetch(base+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({email:el('email').value.trim(),password:el('password').value})});const data=await res.json();if(!res.ok||!data.access_token)throw Error('No se pudo iniciar sesión. Revisa tu correo y contraseña.');session=data;el('password').value='';showSession();}catch(err){el('authStatus').textContent=err.message;}finally{btn.disabled=false;}
   });
   el('logout').addEventListener('click',async()=>{const old=session;session=null;lastOutput='';el('result').textContent='Sesión cerrada.';el('copy').style.display='none';showSession();if(old)try{await fetch(base+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+old.access_token}});}catch{}});
+  function renderSermon(value,remaining){
+    const target=el('result');target.replaceChildren();
+    function inline(node,line){
+      const parts=line.split(/(\*\*[^*]+\*\*|_[^_]+_)/g);
+      for(const part of parts){
+        if(part.startsWith('**')&&part.endsWith('**')&&part.length>4){const strong=document.createElement('strong');strong.textContent=part.slice(2,-2);node.append(strong);}
+        else if(part.startsWith('_')&&part.endsWith('_')&&part.length>2){const em=document.createElement('em');em.textContent=part.slice(1,-1);node.append(em);}
+        else node.append(document.createTextNode(part));
+      }
+    }
+    let paragraph=null;
+    for(const raw of value.split(/\r?\n/)){
+      const line=raw.trim();
+      if(!line){paragraph=null;continue;}
+      if(/^[-*_]{3,}$/.test(line)){target.append(document.createElement('hr'));paragraph=null;continue;}
+      const heading=line.match(/^#{1,6}\s+(.+)$/);
+      if(heading){const h=document.createElement('h4');inline(h,heading[1]);target.append(h);paragraph=null;continue;}
+      if(!paragraph){paragraph=document.createElement('p');target.append(paragraph);}else paragraph.append(document.createElement('br'));
+      inline(paragraph,line);
+    }
+    if(remaining){const note=document.createElement('p');note.className='credit-note';note.textContent='Intentos restantes hoy: '+remaining.day+' | Este mes: '+remaining.month;target.append(note);}
+  }
   el('sermonForm').addEventListener('submit',async e=>{
     e.preventDefault();if(!session){showTab('cuenta');return;}
     const active=session,btn=e.currentTarget.querySelector('button');btn.disabled=true;lastOutput='';el('copy').style.display='none';el('result').textContent='Preparando tu bosquejo…';
-    try{const res=await fetch(base+'/functions/v1/generar-sermon--',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+active.access_token,'Content-Type':'application/json'},body:JSON.stringify({tema:el('theme').value.trim(),estilo:el('style').value,duracion:parseInt(el('duration').value,10),audiencia:el('audience').value})});const data=await res.json();if(session!==active)return;if(res.status===401){session=null;showSession();}if(!res.ok||typeof data.sermon!=='string')throw Error(data.error||'No se pudo generar el bosquejo.');lastOutput=data.sermon;el('result').textContent=lastOutput+(data.remaining?'\n\nIntentos restantes hoy: '+data.remaining.day+' | Este mes: '+data.remaining.month:'');el('copy').textContent='Copiar bosquejo';el('copy').style.display='inline-block';}catch(err){if(session===active||!session)el('result').textContent=err.message;}finally{btn.disabled=false;}
+    try{const res=await fetch(base+'/functions/v1/generar-sermon--',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+active.access_token,'Content-Type':'application/json'},body:JSON.stringify({tema:el('theme').value.trim(),estilo:el('style').value,duracion:parseInt(el('duration').value,10),audiencia:el('audience').value})});const data=await res.json();if(session!==active)return;if(res.status===401){session=null;showSession();}if(!res.ok||typeof data.sermon!=='string')throw Error(data.error||'No se pudo generar el bosquejo.');lastOutput=data.sermon;renderSermon(lastOutput,data.remaining);el('copy').textContent='Copiar bosquejo';el('copy').style.display='inline-block';}catch(err){if(session===active||!session)el('result').textContent=err.message;}finally{btn.disabled=false;}
   });
   document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastOutput);document.getElementById('copy').textContent='Copiado';}catch(e){document.getElementById('copy').textContent='No se pudo copiar';}});
   if('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.filter(r=>r.scope===new URL('./',location.href).href).map(r=>r.unregister()))).catch(()=>{});
