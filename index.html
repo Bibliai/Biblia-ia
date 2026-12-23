@@ -62,7 +62,7 @@
     <div class="hero-card"><div class="cross">✝</div><strong>Tu próximo mensaje comienza aquí</strong><small>Un espacio para estudiar la Palabra y preparar contenido bíblico con responsabilidad.</small></div>
   </section>
   <nav class="nav" aria-label="Navegación principal">
-    <button class="active" data-tab="inicio">Inicio</button><button data-tab="sermones">Generador de sermones</button><button data-tab="estudio">Estudio bíblico</button><button data-tab="devocional">Devocionales</button><button data-tab="cuenta">Cuenta</button>
+    <button class="active" data-tab="inicio">Inicio</button><button data-tab="sermones">Generador de sermones</button><button data-tab="estudio">Estudio bíblico</button><button data-tab="devocional">Devocionales</button><button data-tab="biblioteca">Mis sermones</button><button data-tab="cuenta">Cuenta</button>
   </nav>
 
   <main>
@@ -90,12 +90,12 @@
             <p class="hint">Acceso de prueba autorizado: hasta 3 intentos diarios y 30 mensuales (UTC).</p>
           </form>
         </div>
-        <div class="panel"><h3 style="margin-top:0">Resultado</h3><div id="result" class="result">Tu bosquejo aparecerá aquí después de completar el formulario.</div><button id="copy" class="primary" type="button" style="display:none">Copiar bosquejo</button><button id="printSermon" class="primary" type="button" hidden>Guardar PDF</button></div>
+        <div class="panel"><h3 style="margin-top:0">Resultado</h3><div id="result" class="result">Tu bosquejo aparecerá aquí después de completar el formulario.</div><button id="copy" class="primary" type="button" style="display:none">Copiar bosquejo</button><button id="printSermon" class="primary" type="button" hidden>Guardar PDF</button><button id="saveSermon" class="primary" hidden type="button">Guardar en mis sermones</button><p id="saveStatus" role="status"></p></div>
       </div>
       <div class="notice">Importante: antes de predicar, verifica cada referencia y contexto bíblico en una traducción autorizada. La IA será una herramienta de apoyo, no una autoridad espiritual.</div>
     </section>
 
-    <section class="section" id="estudio">
+    <section class="section" id="biblioteca"><div class="section-head"><div><h2>Mis sermones</h2><p>Tu biblioteca personal.</p></div></div><div class="panel"><button id="refreshLibrary" class="primary">Actualizar biblioteca</button><p id="libraryStatus" role="status"></p><div id="libraryList"></div></div></section><section class="section" id="estudio">
       <div class="section-head"><div><h2>Estudio bíblico</h2><p>Una plantilla para profundizar en un pasaje.</p></div></div>
       <div class="panel">
         <div class="field"><label for="passage">Pasaje o referencia bíblica</label><input id="passage" placeholder="Ej. Salmo 23"></div>
@@ -130,8 +130,8 @@
   const base='https://tlgdrbuaopxoclvggntb.supabase.co';
   const key='sb_publishable_f3__bbR1G0lt0E-7ZS3MAg_QLhSvhcp';
   const el=id=>document.getElementById(id);
-  let session=null,lastOutput='';
-  function showSession(){el('loginForm').hidden=!!session;el('logout').hidden=!session;el('recover').hidden=!!session;el('authStatus').textContent=session?'Sesión iniciada. Abre el generador de sermones.':'Inicia sesión con tu cuenta autorizada.';}
+  let session=null,lastOutput='',lastTitle='',saving=false,libraryVersion=0;
+  function showSession(){libraryVersion++;el('libraryList').replaceChildren();el('libraryStatus').textContent='Abre tu biblioteca con una sesión activa.';el('saveSermon').hidden=true;el('saveStatus').textContent='';el('loginForm').hidden=!!session;el('logout').hidden=!session;el('recover').hidden=!!session;el('authStatus').textContent=session?'Sesión iniciada. Abre el generador de sermones.':'Inicia sesión con tu cuenta autorizada.';}
   showSession();
   const redirect='https://bibliai.github.io/Biblia-ia/';
   let recoveryToken=null;
@@ -182,9 +182,49 @@
   }
   el('sermonForm').addEventListener('submit',async e=>{
     e.preventDefault();if(!session){showTab('cuenta');return;}
-    const active=session,btn=e.currentTarget.querySelector('button');btn.disabled=true;lastOutput='';el('copy').style.display='none';el('printSermon').hidden=true;el('result').textContent='Preparando tu bosquejo…';
-    try{const res=await fetch(base+'/functions/v1/generar-sermon--',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+active.access_token,'Content-Type':'application/json'},body:JSON.stringify({tema:el('theme').value.trim(),estilo:el('style').value,duracion:parseInt(el('duration').value,10),audiencia:el('audience').value})});const data=await res.json();if(session!==active)return;if(res.status===401){session=null;showSession();}if(!res.ok||typeof data.sermon!=='string')throw Error(data.error||'No se pudo generar el bosquejo.');lastOutput=data.sermon;renderSermon(lastOutput,data.remaining);el('copy').textContent='Copiar bosquejo';el('copy').style.display='inline-block';el('printSermon').hidden=false;}catch(err){if(session===active||!session)el('result').textContent=err.message;}finally{btn.disabled=false;}
+    const active=session,btn=e.currentTarget.querySelector('button'),requestedTitle=el('theme').value.trim();if(saving)return;btn.disabled=true;lastOutput='';el('saveSermon').hidden=true;el('saveStatus').textContent='';el('copy').style.display='none';el('printSermon').hidden=true;el('result').textContent='Preparando tu bosquejo…';
+    try{const res=await fetch(base+'/functions/v1/generar-sermon--',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+active.access_token,'Content-Type':'application/json'},body:JSON.stringify({tema:el('theme').value.trim(),estilo:el('style').value,duracion:parseInt(el('duration').value,10),audiencia:el('audience').value})});const data=await res.json();if(session!==active)return;if(res.status===401){session=null;showSession();}if(!res.ok||typeof data.sermon!=='string')throw Error(data.error||'No se pudo generar el bosquejo.');lastOutput=data.sermon;lastTitle=requestedTitle;el('saveSermon').hidden=false;renderSermon(lastOutput,data.remaining);el('copy').textContent='Copiar bosquejo';el('copy').style.display='inline-block';el('printSermon').hidden=false;}catch(err){if(session===active||!session)el('result').textContent=err.message;}finally{btn.disabled=false;}
   });
+  async function libraryRequest(active,path,options={}){
+    const res=await fetch(base+'/rest/v1/sermons'+path,{...options,headers:{apikey:key,Authorization:'Bearer '+active.access_token,'Content-Type':'application/json',...(options.headers||{})}});
+    if(!res.ok)throw Error('No se pudo acceder a la biblioteca. Revisa tu sesión.');
+    return res;
+  }
+  async function loadLibrary(){
+    const active=session,version=++libraryVersion,list=el('libraryList'),status=el('libraryStatus');list.replaceChildren();
+    if(!active){status.textContent='Inicia sesión en Cuenta.';return;}
+    status.textContent='Cargando…';
+    try{
+      const rows=await (await libraryRequest(active,'?select=id,title,created_at&order=created_at.desc&limit=100')).json();
+      if(session!==active||version!==libraryVersion)return;
+      status.textContent=rows.length?'Hasta 100 sermones recientes.':'Todavía no tienes sermones guardados.';
+      for(const row of rows){
+        const item=document.createElement('article');item.className='tile';item.style.marginTop='12px';
+        const title=document.createElement('h3');title.textContent=row.title;item.append(title);
+        const open=document.createElement('button');open.textContent='Ver sermón / PDF';item.append(open);
+        open.onclick=async()=>{open.disabled=true;try{
+          const found=await (await libraryRequest(active,'?select=title,content&id=eq.'+encodeURIComponent(row.id))).json();
+          if(session!==active||version!==libraryVersion)return;
+          if(saving||el('sermonForm').querySelector('button').disabled)throw Error('Espera a que termine la operación actual.');
+          if(!found.length||typeof found[0].content!=='string')throw Error('Sermón no disponible.');
+          lastTitle=found[0].title;lastOutput=found[0].content;renderSermon(lastOutput);el('copy').textContent='Copiar bosquejo';el('copy').style.display='inline-block';el('printSermon').hidden=false;el('saveSermon').hidden=true;el('saveStatus').textContent='Recuperado de tu biblioteca.';showTab('sermones');
+        }catch(err){if(session===active&&version===libraryVersion)status.textContent=err.message;}finally{open.disabled=false;}};
+        list.append(item);
+      }
+    }catch(err){if(session===active&&version===libraryVersion)status.textContent=err.message;}
+  }
+  el('refreshLibrary').onclick=loadLibrary;
+  document.querySelector('[data-tab="biblioteca"]').addEventListener('click',loadLibrary);
+  el('saveSermon').onclick=async()=>{
+    const active=session,content=lastOutput,title=lastTitle,btn=el('saveSermon');
+    if(!active||!content||!title||saving)return;
+    saving=true;btn.disabled=true;el('saveStatus').textContent='Guardando…';
+    try{
+      await libraryRequest(active,'',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:active.user.id,title,content})});
+      if(session===active&&lastOutput===content){el('saveStatus').textContent='Sermón guardado.';btn.hidden=true;}
+    }catch(err){if(session===active)el('saveStatus').textContent=err.message;}
+    finally{saving=false;btn.disabled=false;}
+  };
   el('printSermon').addEventListener('click',()=>{
     if(!session||!lastOutput)return;
     document.getElementById('sermonPrintSheet')?.remove();
