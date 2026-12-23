@@ -209,6 +209,18 @@
           if(!found.length||typeof found[0].content!=='string')throw Error('Sermón no disponible.');
           lastTitle=found[0].title;lastOutput=found[0].content;renderSermon(lastOutput);el('copy').textContent='Copiar bosquejo';el('copy').style.display='inline-block';el('printSermon').hidden=false;el('saveSermon').hidden=true;el('saveStatus').textContent='Recuperado de tu biblioteca.';showTab('sermones');
         }catch(err){if(session===active&&version===libraryVersion)status.textContent=err.message;}finally{open.disabled=false;}};
+        const remove=document.createElement('button');remove.type='button';remove.textContent='Eliminar sermón';remove.style.marginLeft='8px';item.append(remove);
+        remove.onclick=async()=>{
+          if(session!==active||version!==libraryVersion)return;
+          if(!confirm('¿Eliminar "'+row.title+'"? Esta acción no se puede deshacer.'))return;
+          remove.disabled=true;open.disabled=true;
+          try{
+            const deleted=await (await libraryRequest(active,'?id=eq.'+encodeURIComponent(row.id)+'&select=id',{method:'DELETE',headers:{Prefer:'return=representation'}})).json();
+            if(!Array.isArray(deleted)||deleted.length!==1)throw Error('No se pudo confirmar la eliminación.');
+            if(session===active&&version===libraryVersion){await loadLibrary();if(session===active)status.textContent='Sermón eliminado. '+status.textContent;}
+          }catch(err){if(session===active&&version===libraryVersion)status.textContent=err.message;}
+          finally{remove.disabled=false;open.disabled=false;}
+        };
         list.append(item);
       }
     }catch(err){if(session===active&&version===libraryVersion)status.textContent=err.message;}
