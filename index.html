@@ -358,13 +358,18 @@
     try{
       const headers={apikey:key,Authorization:'Bearer '+active.access_token};
       const read=async path=>{const res=await fetch(base+'/rest/v1/'+path,{headers,cache:'no-store'});if(!res.ok)throw Error('No se pudo consultar el consumo.');return await res.json();};
-      const [plans,usage]=await Promise.all([read('biblia_ia_subscriptions?select=plan,status'),read('biblia_ia_quotas?select=day_utc,day_count,month_utc,month_count')]);
+      const [plans,usage]=await Promise.all([read('biblia_ia_subscriptions?select=plan,status,period_end'),read('biblia_ia_quotas?select=day_utc,day_count,month_utc,month_count')]);
       if(version!==accountRequest||session!==active)return;
       const p=plans[0],q=usage[0],now=new Date().toISOString(),day=q?.day_utc===now.slice(0,10)?q.day_count:0,month=q?.month_utc===now.slice(0,7)?q.month_count:0;
-      el('accountPlan').textContent=p?.plan==='trial'?'Plan de prueba · Sin cobros':p?'Plan registrado: '+p.plan+' · Límites de prueba vigentes':'Acceso de prueba · Sin plan comercial asignado';
-      el('accountDay').textContent='Intentos disponibles hoy: '+Math.max(0,3-day)+' de 3';
-      el('accountMonth').textContent='Intentos disponibles este mes: '+Math.max(0,30-month)+' de 30';
-      el('accountProgress').value=Math.min(30,Math.max(0,month));el('accountProgress').hidden=false;
+      if(!p){el('accountPlan').textContent='No hay un plan asignado. Contacta con soporte.';return;}
+      const paid=p.status==='active'&&Date.parse(p.period_end)>Date.now();
+      const plan=p.plan==='trial'&&p.status==='trial'?'trial':paid&&['premium','ministerial'].includes(p.plan)?p.plan:'free';
+      const limits={trial:[3,30,'Plan de prueba'],free:[2,5,'Plan gratuito'],premium:[15,100,'Plan Premium'],ministerial:[30,250,'Plan Ministerial']};
+      const [daily,monthly,label]=limits[plan];
+      el('accountPlan').textContent=label+' · Sin cobros habilitados';
+      el('accountDay').textContent='Intentos disponibles hoy: '+Math.max(0,daily-day)+' de '+daily;
+      el('accountMonth').textContent='Intentos disponibles este mes: '+Math.max(0,monthly-month)+' de '+monthly;
+      el('accountProgress').max=monthly;el('accountProgress').value=Math.min(monthly,Math.max(0,month));el('accountProgress').hidden=false;
     }catch(e){if(version===accountRequest&&session===active)el('accountPlan').textContent='No se pudo consultar tu cuenta. Intenta actualizar.';}
   }
   el('refreshAccount').onclick=loadAccount;
