@@ -62,7 +62,7 @@
     <div class="hero-card"><div class="cross">✝</div><strong>Tu próximo mensaje comienza aquí</strong><small>Un espacio para estudiar la Palabra y preparar contenido bíblico con responsabilidad.</small></div>
   </section>
   <nav class="nav" aria-label="Navegación principal">
-    <button class="active" data-tab="inicio">Inicio</button><button data-tab="sermones">Generador de sermones</button><button data-tab="estudio">Estudio bíblico</button><button data-tab="devocional">Devocionales</button><button data-tab="biblioteca">Mis sermones</button><button data-tab="cuenta">Cuenta</button>
+    <button class="active" data-tab="inicio">Inicio</button><button data-tab="sermones">Generador de sermones</button><button data-tab="estudio">Estudio bíblico</button><button data-tab="devocional">Devocionales</button><button data-tab="biblioteca">Mis sermones</button><button data-tab="studyLibrary">Mis estudios</button><button data-tab="cuenta">Cuenta</button>
   </nav>
 
   <main>
@@ -97,8 +97,8 @@
 
     <section class="section" id="biblioteca"><div class="section-head"><div><h2>Mis sermones</h2><p>Tu biblioteca personal.</p></div></div><div class="panel"><button id="refreshLibrary" class="primary">Actualizar biblioteca</button><p id="libraryStatus" role="status"></p><div id="libraryList"></div></div></section><section class="section" id="estudio">
 <div class="section-head"><div><h2>Estudio bíblico</h2><p>Profundiza en las Escrituras con ayuda de la IA.</p></div></div>
-<div class="two"><div class="panel"><form id="studyForm"><div class="field"><label for="passage">Pasaje o referencia bíblica</label><input id="passage" required minlength="3" maxlength="300" placeholder="Ej. Salmo 23"></div><div class="field"><label for="studyAudience">Audiencia</label><select id="studyAudience"><option>Iglesia</option><option>Jóvenes</option><option>Caballeros</option><option>Damas</option><option>Nuevos creyentes</option><option>Líderes y pastores</option></select></div><button class="primary" type="submit">Generar estudio con IA</button><p class="hint">Límite compartido con sermones: 3 intentos diarios y 30 mensuales (UTC).</p></form></div><div class="panel"><h3>Resultado</h3><div class="result" id="studyResult" role="status">Tu estudio aparecerá aquí.</div><button class="primary" id="copyStudy" hidden>Copiar estudio</button><button class="primary" id="printStudy" type="button" hidden>Guardar PDF</button></div></div><div class="notice">Verifica las referencias en una Biblia autorizada. La IA no sustituye el estudio bíblico.</div></section>
-<section class="section" id="devocional">
+<div class="two"><div class="panel"><form id="studyForm"><div class="field"><label for="passage">Pasaje o referencia bíblica</label><input id="passage" required minlength="3" maxlength="300" placeholder="Ej. Salmo 23"></div><div class="field"><label for="studyAudience">Audiencia</label><select id="studyAudience"><option>Iglesia</option><option>Jóvenes</option><option>Caballeros</option><option>Damas</option><option>Nuevos creyentes</option><option>Líderes y pastores</option></select></div><button class="primary" type="submit">Generar estudio con IA</button><p class="hint">Límite compartido con sermones: 3 intentos diarios y 30 mensuales (UTC).</p></form></div><div class="panel"><h3>Resultado</h3><div class="result" id="studyResult" role="status">Tu estudio aparecerá aquí.</div><button class="primary" id="copyStudy" hidden>Copiar estudio</button><button class="primary" id="printStudy" type="button" hidden>Guardar PDF</button><button class="primary" id="saveStudy" type="button" hidden>Guardar estudio</button><p id="studySaveStatus" role="status"></p></div></div><div class="notice">Verifica las referencias en una Biblia autorizada. La IA no sustituye el estudio bíblico.</div></section>
+<section class="section" id="studyLibrary"><div class="section-head"><div><h2>Mis estudios bíblicos</h2><p>Tu biblioteca personal.</p></div></div><div class="panel"><button class="primary" id="refreshStudies">Actualizar biblioteca</button><p id="studiesStatus" role="status"></p><div id="studiesList"></div></div></section><section class="section" id="devocional">
       <div class="section-head"><div><h2>Devocionales</h2><p>Una estructura breve para la reflexión diaria.</p></div></div>
       <div class="panel"><h3>Plantilla de devocional</h3><p><b>Lectura:</b> elige un pasaje bíblico y léelo en contexto.</p><p><b>Reflexión:</b> identifica una verdad central del texto.</p><p><b>Aplicación:</b> escribe una acción concreta para hoy.</p><p><b>Oración:</b> responde a Dios con sinceridad.</div>
     </section>
@@ -243,13 +243,13 @@
   document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastOutput);document.getElementById('copy').textContent='Copiado';}catch(e){document.getElementById('copy').textContent='No se pudo copiar';}});
   if('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.filter(r=>r.scope===new URL('./',location.href).href).map(r=>r.unregister()))).catch(()=>{});
  
-  let studyOutput='';
-  function clearStudy(){studyOutput='';el('studyResult').textContent='Tu estudio aparecerá aquí.';el('copyStudy').hidden=true;el('printStudy').hidden=true;}
+  let studyOutput='',studyTitle='',studyVersion=0,studySaving=false;
+  function clearStudy(){studyOutput='';el('studyResult').textContent='Tu estudio aparecerá aquí.';el('copyStudy').hidden=true;el('printStudy').hidden=true;el('saveStudy').hidden=true;el('studySaveStatus').textContent='';}
   el('logout').addEventListener('click',clearStudy);
   el('studyForm').addEventListener('submit',async e=>{
     e.preventDefault();if(!session){showTab('cuenta');return;}
-    const active=session,btn=e.currentTarget.querySelector('button');btn.disabled=true;clearStudy();el('studyResult').textContent='Preparando tu estudio…';
-    try{const res=await fetch(base+'/functions/v1/generar-estudio',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+active.access_token,'Content-Type':'application/json'},body:JSON.stringify({tema:el('passage').value.trim(),estilo:'Enseñanza',duracion:30,audiencia:el('studyAudience').value})});const data=await res.json();if(session!==active)return;if(!res.ok||typeof data.estudio!=='string')throw Error(data.error||'No se pudo generar el estudio.');studyOutput=data.estudio;renderSermon(studyOutput,data.remaining,el('studyResult'));el('printStudy').hidden=false;el('copyStudy').hidden=false;el('copyStudy').textContent='Copiar estudio';}catch(err){if(session===active)el('studyResult').textContent=err.message;}finally{btn.disabled=false;}
+    const active=session,btn=e.currentTarget.querySelector('button'),title=el('passage').value.trim();if(studySaving)return;btn.disabled=true;clearStudy();el('studyResult').textContent='Preparando tu estudio…';
+    try{const res=await fetch(base+'/functions/v1/generar-estudio',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+active.access_token,'Content-Type':'application/json'},body:JSON.stringify({tema:el('passage').value.trim(),estilo:'Enseñanza',duracion:30,audiencia:el('studyAudience').value})});const data=await res.json();if(session!==active)return;if(!res.ok||typeof data.estudio!=='string')throw Error(data.error||'No se pudo generar el estudio.');studyOutput=data.estudio;studyTitle=title;el('saveStudy').hidden=false;renderSermon(studyOutput,data.remaining,el('studyResult'));el('printStudy').hidden=false;el('copyStudy').hidden=false;el('copyStudy').textContent='Copiar estudio';}catch(err){if(session===active)el('studyResult').textContent=err.message;}finally{btn.disabled=false;}
   });
   el('copyStudy').onclick=async()=>{if(!session||!studyOutput)return;try{await navigator.clipboard.writeText(studyOutput);el('copyStudy').textContent='Copiado';}catch{el('copyStudy').textContent='No se pudo copiar';}};
 
@@ -264,6 +264,39 @@
     window.addEventListener('afterprint',cleanup,{once:true});
     try{window.print();}catch{cleanup();alert('Abre la página en Chrome para guardar como PDF.');}
   };
+
+  async function studiesRequest(active,path,options={}){
+    const res=await fetch(base+'/rest/v1/bible_studies'+path,{...options,headers:{apikey:key,Authorization:'Bearer '+active.access_token,'Content-Type':'application/json',...(options.headers||{})}});
+    if(!res.ok)throw Error('No se pudo acceder a tus estudios. Revisa tu sesión.');
+    return res;
+  }
+  el('logout').addEventListener('click',()=>{studyVersion++;el('studiesList').replaceChildren();el('studiesStatus').textContent='Inicia sesión en Cuenta.';});
+  el('saveStudy').onclick=async()=>{
+    const active=session,content=studyOutput,title=studyTitle,btn=el('saveStudy');if(!active||!content||!title||studySaving)return;
+    studySaving=true;btn.disabled=true;el('studySaveStatus').textContent='Guardando…';
+    try{await studiesRequest(active,'',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:active.user.id,title,content})});if(session===active&&studyOutput===content){btn.hidden=true;el('studySaveStatus').textContent='Estudio guardado.';}}
+    catch(err){if(session===active)el('studySaveStatus').textContent=err.message;}finally{studySaving=false;btn.disabled=false;}
+  };
+  async function loadStudies(){
+    const active=session,version=++studyVersion,list=el('studiesList'),status=el('studiesStatus');list.replaceChildren();
+    if(!active){status.textContent='Inicia sesión en Cuenta.';return;}
+    status.textContent='Cargando…';
+    const current=()=>session===active&&version===studyVersion;
+    try{const rows=await (await studiesRequest(active,'?select=id,title,created_at&order=created_at.desc&limit=100')).json();if(!current())return;
+      status.textContent=rows.length?'Hasta 100 estudios recientes.':'Todavía no tienes estudios guardados.';
+      for(const row of rows){
+        const item=document.createElement('article');item.className='tile';item.style.marginTop='12px';
+        const title=document.createElement('h3');title.textContent=row.title;item.append(title);
+        const open=document.createElement('button');open.textContent='Ver estudio / PDF';item.append(open);
+        const remove=document.createElement('button');remove.textContent='Eliminar estudio';remove.style.marginLeft='8px';item.append(remove);
+        open.onclick=async()=>{open.disabled=true;try{const rows=await (await studiesRequest(active,'?select=title,content&id=eq.'+encodeURIComponent(row.id))).json();if(!current())return;if(studySaving||el('studyForm').querySelector('button').disabled)throw Error('Espera a que termine la operación actual.');if(!rows.length)throw Error('Estudio no disponible.');studyOutput=rows[0].content;studyTitle=rows[0].title;renderSermon(studyOutput,null,el('studyResult'));el('copyStudy').hidden=false;el('copyStudy').textContent='Copiar estudio';el('printStudy').hidden=false;el('saveStudy').hidden=true;el('studySaveStatus').textContent='Recuperado de tu biblioteca.';showTab('estudio');}catch(err){if(current())status.textContent=err.message;}finally{open.disabled=false;}};
+        remove.onclick=async()=>{if(!current()||!confirm('¿Eliminar "'+row.title+'"? Esta acción no se puede deshacer.'))return;remove.disabled=true;open.disabled=true;try{const deleted=await (await studiesRequest(active,'?id=eq.'+encodeURIComponent(row.id)+'&select=id',{method:'DELETE',headers:{Prefer:'return=representation'}})).json();if(deleted.length!==1)throw Error('No se pudo confirmar la eliminación.');if(current())await loadStudies();}catch(err){if(current())status.textContent=err.message;}finally{remove.disabled=false;open.disabled=false;}};
+        list.append(item);
+      }
+    }catch(err){if(current())status.textContent=err.message;}
+  }
+  el('refreshStudies').onclick=loadStudies;
+  document.querySelector('[data-tab="studyLibrary"]').addEventListener('click',loadStudies);
 </script>
 </body>
 </html>
